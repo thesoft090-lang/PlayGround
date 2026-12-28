@@ -21,9 +21,10 @@ export class RoundGame {
   }
   setInput(x,z,sprint=false){this.input={x,z,sprint};}
   update(dt,time){this.phaseTime-=dt;this.toastTimer=Math.max(0,this.toastTimer-dt);this.shootCooldown=Math.max(0,this.shootCooldown-dt);this.throwCooldown=Math.max(0,this.throwCooldown-dt);this.actionBusy=Math.max(0,this.actionBusy-dt);if(this.reloadTime>0){this.reloadTime-=dt;if(this.reloadTime<=0){this.ammo=this.maxAmmo;this.ui.toast('Reload complete.');this.ui.updateWeapon('SERVICE REVOLVER','STEADY YOUR AIM',`${this.ammo}/${this.maxAmmo}`);}}
-    if(this.phase==='Lobby'){if(this.phaseTime<=3&&this.phaseTime+dt>3)this.phase='Assigning';if(this.phaseTime<=0)this.assignRoles();}
+    if(this.phase==='Lobby'){if(this.phaseTime<=4&&this.phaseTime+dt>4){this.phase='Assigning';this.phaseTime=2;this.ui.setRole('ASSIGNING','Secret roles are being dealt.');}}
     else if(this.phase==='Assigning'){if(this.phaseTime<=0)this.assignRoles();}
     else if(this.phase==='Active')this.updateActive(dt,time);
+    else if(this.phase==='End'){if(this.phaseTime<=0)this.restart();}
     this.updateProjectiles(dt);this.updateCoins(dt,time);this.world.update(dt,this.player,this.actors,time);
     this.ui.updateHUD({phase:this.phase,time:this.phaseTime,alive:this.actors.filter(a=>a.alive).length,coins:this.roundCoins,wallet:this.wallet,health:this.health,progress:1-this.phaseTime/this.totalTime,ammo:this.ammo,maxAmmo:this.maxAmmo,role:this.role,cooldown:this.role==='Murderer'?this.throwCooldown:this.shootCooldown,reload:this.reloadTime});
   }
